@@ -1,0 +1,5 @@
+--- 01_Packages/Python/Python.sublime-syntax
++++ 01_Packages/Python/Python.sublime-syntax
+@@ -28 +28 @@
+-first_line_match: ^#!\s*/.*\bpython(\d(\.\d)?)?\b
++first_line_match: ^#!\s*/.*\b(python(\d(\.\d)?)?|uv)\b

@@ -1,0 +1,27 @@
+[package]
+name = "fabric_syntaxes"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+description = "The syntaxes Fabric Highlight bundles (bat's, with their licences), compiled ahead for Fabric apps."
+repository = "https://github.com/Wyrdloom/FabricSyntax"
+keywords = ["highlighting", "syntax", "sublime-syntax"]
+categories = ["text-processing"]
+build = "build.rs"
+# The syntaxes' own tests are checked in this repository, not shipped, nor its pages, scripts and patches
+exclude = ["syntaxes/**/syntax_test_*", "syntaxes/**/tests/", ".taskproxy/", "PowerShell/", "tests/powershell/", "patches/"]
+
+[features]
+default = ["all"]
+all = ["web", "systems", "scripting", "data", "markup"]
+web = []
+systems = []
+scripting = []
+data = []
+markup = []
+
+[dependencies]
+fabric_highlight = "0.1"
+
+[build-dependencies]
+fabric_highlight = "0.1"
