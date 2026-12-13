@@ -1,7 +1,7 @@
 %YAML 1.2
 ---
 # Proxy Terminal's language (`proxsh`), for Task Proxy's editor and page blocks. It names scopes the way Sublime Text's
-# syntaxes do, which Fabric Highlight's classes sort into a code editor's few classes.
+# syntaxes do, which Fabric Highlighter's classes sort into a code editor's few classes.
 name: Proxy Terminal
 file_extensions: [proxsh]
 first_line_match: '^#!.*\bproxsh\b'

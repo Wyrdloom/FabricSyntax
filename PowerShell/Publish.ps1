@@ -6,7 +6,7 @@ Prepares a commit of Fabric Syntax: updates its Rust dependencies, runs its test
 Select this script in Task Proxy's Git Controller (Run Before Commit) to run it before every commit. If any step fails,
 the commit is cancelled.
 
-Fabric Syntax is one crate, fabric_syntaxes: a commit that changes its code gets a new version. Files in .taskproxy/,
+Fabric Syntax is one crate, fabric_syntax: a commit that changes its code gets a new version. Files in .taskproxy/,
 PowerShell/ and tests/powershell/, Markdown files, Cargo.lock, what its exclude leaves out of the crate, and a Cargo.toml changed only in
 its version change no version. IncrementVersion.ps1 increments it, leaving it alone when it was already incremented
 since the last commit by as much as -Version asks (by a Publish whose commit didn't go ahead), so running this again
@@ -243,7 +243,7 @@ function Get-CodeChanges {
 }
 
 # The workspace's crates as Cargo resolves its members (globs, comments and all): each one's name and its folder
-# relative to the workspace's root, with / between folder names ('' for the root package, fabric_syntaxes).
+# relative to the workspace's root, with / between folder names ('' for the root package, fabric_syntax).
 function Get-WorkspaceCrates {
     $global:LASTEXITCODE = 0
     $json = cargo metadata --no-deps --format-version 1 --manifest-path (Join-Path $root 'Cargo.toml')
@@ -260,7 +260,7 @@ function Get-WorkspaceCrates {
 function Get-ChangedCrates([string[]]$Files) {
     $all = @(Get-WorkspaceCrates)
     $rootCrate = ($all | Where-Object { -not $_.Folder } | Select-Object -First 1).Name
-    if (-not $rootCrate) { $rootCrate = 'fabric_syntaxes' }
+    if (-not $rootCrate) { $rootCrate = 'fabric_syntax' }
     $members = @($all | Where-Object { $_.Folder } | Sort-Object { $_.Folder.Length } -Descending)
     $crates = foreach ($file in $Files) {
         $member = $members | Where-Object { $file.StartsWith("$($_.Folder)/", [StringComparison]::Ordinal) } | Select-Object -First 1

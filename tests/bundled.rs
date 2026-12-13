@@ -5,7 +5,7 @@ use std::path::Path;
 /// Contexts and syntaxes the bundled syntaxes name that none of them has (Sublime Text leaves them out too).
 #[test]
 fn every_bundled_syntax_is_read_linked_and_its_regexes_compiled() {
-    let (set, problems) = fabric_syntaxes::link_sources();
+    let (set, problems) = fabric_syntax::link_sources();
     let errors = set.regex_errors();
     assert!(set.syntaxes().len() > 200, "{} syntaxes", set.syntaxes().len());
     let unread: Vec<&String> = problems.iter().filter(|p| !p.contains(": no context ")).collect();
@@ -25,9 +25,9 @@ fn tests_in(folder: &Path, out: &mut Vec<std::path::PathBuf>) {
 
 #[test]
 fn every_bundled_syntax_test_passes() {
-    let (set, _) = fabric_syntaxes::link_sources();
+    let (set, _) = fabric_syntax::link_sources();
     let mut files = Vec::new();
-    let sources = fabric_syntaxes::sources();
+    let sources = fabric_syntax::sources();
     tests_in(&sources, &mut files);
     files.sort();
     // (None found is no pass: the folder read is the wrong one)

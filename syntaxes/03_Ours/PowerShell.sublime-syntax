@@ -1,7 +1,7 @@
 %YAML 1.2
 ---
-# PowerShell, Fabric Syntaxes' own in place of bat's (first written for Task Proxy's editor). It names scopes the way
-# Sublime Text's syntaxes do, which Fabric Highlight's classes sort into a code editor's few classes.
+# PowerShell, Fabric Syntax's own in place of bat's (first written for Task Proxy's editor). It names scopes the way
+# Sublime Text's syntaxes do, which Fabric Highlighter's classes sort into a code editor's few classes.
 name: PowerShell
 file_extensions: [ps1, psm1, psd1]
 first_line_match: '^#!.*\bpwsh\b'

@@ -3,7 +3,7 @@
 Increments Fabric Syntax's version.
 
 .DESCRIPTION
-Fabric Syntax is one crate, fabric_syntaxes: this increments its version, the patch, or the minor or major with
+Fabric Syntax is one crate, fabric_syntax: this increments its version, the patch, or the minor or major with
 -minor or -major. (It's written as Fabric UI's and Fabric Media's are, which keep a version for each of their many
 crates, so the three libraries are published the same way.) In versions before 1.0 a minor version is a breaking
 change, and after 1.0 a major one is.
@@ -11,7 +11,7 @@ change, and after 1.0 a major one is.
 Publish.ps1 runs this when a commit changes code, with -SkipIncremented.
 
 .PARAMETER Crates
-The crate to increment, fabric_syntaxes (the default).
+The crate to increment, fabric_syntax (the default).
 
 .PARAMETER major
 Increment the major version and reset the minor and patch to 0.
@@ -42,7 +42,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $workspace = Join-Path $root 'Cargo.toml'
 $rgxVersion = '(?m)^(version\s*=\s*")([0-9]+)\.([0-9]+)\.([0-9]+)(")'
 
-# The crates and their manifests: fabric_syntaxes is the workspace's root package, and the others are its members as
+# The crates and their manifests: fabric_syntax is the workspace's root package, and the others are its members as
 # Cargo resolves them (globs, comments and all), each in its folder. Each manifest is named by its place under $root, so the root package's is
 # the workspace's, written once with both changes.
 # (Paths as they are: a folder named with [ ] is never read as a wildcard)

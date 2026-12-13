@@ -7,7 +7,7 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let syntax = args.next().expect("a syntax");
     let file = args.next().expect("a file");
-    let (set, _) = fabric_syntaxes::link_sources();
+    let (set, _) = fabric_syntax::link_sources();
     let info = set.find_by_name(&syntax).or_else(|| set.find_by_scope(&syntax)).expect("the syntax");
     let mut state = ParseState::new(info);
     let text = std::fs::read_to_string(&file).expect("the file");

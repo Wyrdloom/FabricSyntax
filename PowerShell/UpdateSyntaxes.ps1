@@ -4,7 +4,7 @@ Gets the syntaxes Fabric Syntax bundles: bat's, at a pinned release, with the pa
 
 .DESCRIPTION
 Clones bat (https://github.com/sharkdp/bat) at -Tag, with its syntax submodules, into a temporary folder, applies bat's
-patches to its syntaxes as bat's own build does (but those that only work around syntect, which Fabric Highlight runs
+patches to its syntaxes as bat's own build does (but those that only work around syntect, which Fabric Highlighter runs
 as their authors wrote them), and copies into syntaxes:
 - every .sublime-syntax file, in the folders bat keeps them in (01_Packages, 02_Extra);
 - each bundled syntax's tests (syntax_test_*), beside it: those whose header names a .sublime-syntax file copied
@@ -52,7 +52,7 @@ $leftOut = @(
     '02_Extra/syntax_test_tsv.tsv'                                   # expects fields in fours; the syntax has five
 )
 
-# Bat's patches not applied, and why: each takes out or replaces rules syntect can't run, which Fabric Highlight runs,
+# Bat's patches not applied, and why: each takes out or replaces rules syntect can't run, which Fabric Highlighter runs,
 # so the syntax's own tests pass with it as written. (Python's patch also adds `uv` to the first line it knows, which
 # patches puts back.)
 $skippedPatches = @(

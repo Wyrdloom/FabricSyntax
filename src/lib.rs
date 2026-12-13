@@ -1,4 +1,4 @@
-//! The syntaxes Fabric Highlight bundles: bat's (see `syntaxes/NOTICES.md` for each one's source and licence) and
+//! The syntaxes Fabric Highlighter bundles: bat's (see `syntaxes/NOTICES.md` for each one's source and licence) and
 //! Fabric Syntax's own, linked and compiled when this crate's built ([`all`]), in groups an app turns on as features
 //! (`web`, `systems`, `scripting`, `data`, `markup`; `all`, the default, is every one).
 
