@@ -1,0 +1,20 @@
+{
+  "checked": 1797369391225,
+  "dependencies": [
+    {
+      "current": "0.1.2",
+      "dev": false,
+      "file": "Cargo.toml",
+      "inRange": "0.1.2",
+      "manager": "cargo",
+      "name": "fabric_highlight",
+      "newest": "0.1.2",
+      "notices": [],
+      "range": "0.1",
+      "step": "",
+      "update": null,
+      "updateInRange": null,
+      "vulnerable": []
+    }
+  ]
+}
