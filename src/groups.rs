@@ -11,7 +11,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
             "HTML (Rails)", "JavaScript (Rails)", "Ruby Haml", "Java Server Pages (JSP)", "HTML (Erlang)", "HTML (Tcl)", "cfml", "cfscript-in-tags",
             "cfscript", "testbox", "CoffeeScript", "HTML (EEx)", "Elm Compile Messages", "Elm Documentation", "Elm", "GraphQL", "HTML (Twig)",
             "http-request-response", "JavaScript (Babel)", "HTML (Jinja2)", "Jinja Templates", "LESS", "LiveScript", "Sass", "SCSS", "Slim", "Stylus",
-            "Svelte", "TypeScript", "TypsecriptReact", "Vue Component", "purescript", "QML",
+            "Razor", "Svelte", "TypeScript", "TypsecriptReact", "Vue Component", "purescript", "QML",
         ],
     ),
     (

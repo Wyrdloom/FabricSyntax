@@ -1,0 +1,387 @@
+%YAML 1.2
+---
+# Razor (Blazor components, and ASP.NET's views and pages), Fabric Syntax's own: bat has none. Markup is read here,
+# as Razor reads it, and C# by the C# syntax. A tag in a code block is markup up to the tag that closes it, so the
+# code after it is C# again: each element there is a context of its own, where markup outside code isn't nested, so a
+# tag left open there puts nothing after it wrong.
+version: 2
+name: Razor
+file_extensions: [razor, cshtml]
+scope: text.html.razor
+
+variables:
+  name: '[A-Za-z_][A-Za-z0-9_]*'
+  at: '(?<![A-Za-z0-9])@'
+  void: '(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![\w.:-])'
+  tag: '[A-Za-z][\w.:-]*'
+  statement: '(?:if|for|foreach|while|do|switch|using|lock|try)\b'
+
+contexts:
+  main:
+    - include: markup
+    - match: '(</?)({{tag}})'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: tag
+
+  # What markup holds besides its elements
+  markup:
+    - include: razor
+    - match: '<!--'
+      scope: punctuation.definition.comment.begin.html
+      push:
+        - meta_scope: comment.block.html
+        - match: '-->'
+          scope: punctuation.definition.comment.end.html
+          pop: true
+    - match: '(<!)([A-Za-z]+)([^>]*)(>)'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.doctype.html
+        3: constant.language.doctype.html
+        4: punctuation.definition.tag.end.html
+    - match: '&(?:#[0-9]+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);'
+      scope: constant.character.entity.html
+    - match: '(<)(script)(?![\w.:-])'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.script.html
+      push: script
+    - match: '(<)(style)(?![\w.:-])'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.style.html
+      push: style
+
+  # Elements in a code block, each up to the tag that closes it
+  elements:
+    - include: markup
+    - match: '(<)({{void}})'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: tag
+    - match: '(<)({{tag}})'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: element
+
+  element:
+    - match: '/>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '>'
+      scope: punctuation.definition.tag.end.html
+      set:
+        - match: '(</)({{tag}})\s*(>)'
+          captures:
+            1: punctuation.definition.tag.begin.html
+            2: entity.name.tag.html
+            3: punctuation.definition.tag.end.html
+          pop: true
+        - include: elements
+    - include: attributes
+
+  tag:
+    - match: '/?>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - include: attributes
+
+  script:
+    - match: '/>|(</)(script)\s*(>)'
+      captures:
+        0: punctuation.definition.tag.end.html
+        2: entity.name.tag.script.html
+      pop: true
+    - match: '>'
+      scope: punctuation.definition.tag.end.html
+      push: scope:source.js
+      with_prototype:
+        - match: '(?=</script)'
+          pop: true
+        - include: razor
+    - include: attributes
+
+  style:
+    - match: '/>|(</)(style)\s*(>)'
+      captures:
+        0: punctuation.definition.tag.end.html
+        2: entity.name.tag.style.html
+      pop: true
+    - match: '>'
+      scope: punctuation.definition.tag.end.html
+      push: scope:source.css
+      with_prototype:
+        - match: '(?=</style)'
+          pop: true
+        - include: razor
+    - include: attributes
+
+  attributes:
+    # Blazor's own attributes, whose values are C#
+    - match: '(@(?:on[a-z]+|bind|key|ref|attributes|rendermode|formname)(?:[:-][\w:.-]*)?)\s*(=)\s*(")'
+      captures:
+        1: entity.other.attribute-name.directive.razor
+        2: punctuation.separator.key-value.html
+        3: punctuation.definition.string.begin.html
+      embed: scope:source.cs#line_of_code_in_no_semicolon
+      embed_scope: source.cs.embedded.razor
+      escape: '"'
+      escape_captures:
+        0: punctuation.definition.string.end.html
+    - match: "(@(?:on[a-z]+|bind|key|ref|attributes|rendermode|formname)(?:[:-][\\w:.-]*)?)\\s*(=)\\s*(')"
+      captures:
+        1: entity.other.attribute-name.directive.razor
+        2: punctuation.separator.key-value.html
+        3: punctuation.definition.string.begin.html
+      embed: scope:source.cs#line_of_code_in_no_semicolon
+      embed_scope: source.cs.embedded.razor
+      escape: "'"
+      escape_captures:
+        0: punctuation.definition.string.end.html
+    - match: '@(?:on[a-z]+|bind|key|ref|attributes|rendermode|formname)(?:[:-][\w:.-]*)?(?![\w.(\[])'
+      scope: entity.other.attribute-name.directive.razor
+    - include: razor
+    - match: '='
+      scope: punctuation.separator.key-value.html
+      push:
+        - match: '"'
+          scope: punctuation.definition.string.begin.html
+          set:
+            - meta_scope: string.quoted.double.html
+            - match: '"'
+              scope: punctuation.definition.string.end.html
+              pop: true
+            - include: razor
+        - match: "'"
+          scope: punctuation.definition.string.begin.html
+          set:
+            - meta_scope: string.quoted.single.html
+            - match: "'"
+              scope: punctuation.definition.string.end.html
+              pop: true
+            - include: razor
+        - match: '(?=@)'
+          set:
+            - include: razor
+            - match: ''
+              pop: true
+        - match: '[^\s"''>@]+'
+          scope: string.unquoted.html
+          pop: true
+        - match: '(?=\S)'
+          pop: true
+    - match: '[^\s=/>"''@<]+'
+      scope: entity.other.attribute-name.html
+
+  # Everything that starts with an @
+  razor:
+    - include: razor-comment
+    - match: '@@'
+      scope: constant.character.escape.razor
+    - match: '{{at}}(?:code|functions)\b'
+      scope: keyword.control.razor
+      push:
+        - match: '\{'
+          scope: punctuation.section.block.begin.razor
+          set: members
+          with_prototype:
+            - include: markup-in-code
+        - match: '(?=\S)'
+          pop: true
+    - match: '{{at}}(section)\s+({{name}})\s*(\{)'
+      captures:
+        0: keyword.control.razor
+        2: entity.name.section.razor
+        3: punctuation.section.block.begin.razor
+      push:
+        - match: '\}'
+          scope: punctuation.section.block.end.razor
+          pop: true
+        - include: main
+    - include: directives
+    - match: '{{at}}(?={{statement}})'
+      scope: keyword.control.razor
+      push: scope:source.cs#line_of_code
+      with_prototype:
+        - include: markup-in-code
+    - match: '{{at}}\{'
+      scope: punctuation.section.block.begin.razor
+      push: code
+      with_prototype:
+        - include: markup-in-code
+    - match: '{{at}}\('
+      scope: punctuation.section.embedded.begin.razor
+      push: parens
+    - match: '{{at}}(?={{name}})'
+      scope: punctuation.section.embedded.razor
+      push: expression
+
+  razor-comment:
+    - match: '@\*'
+      scope: punctuation.definition.comment.begin.razor
+      push:
+        - meta_scope: comment.block.razor
+        - match: '\*@'
+          scope: punctuation.definition.comment.end.razor
+          pop: true
+
+  directives:
+    - match: '{{at}}(?:page|addTagHelper|removeTagHelper|tagHelperPrefix|preservewhitespace)\b'
+      scope: keyword.control.razor
+      push:
+        - match: '"[^"]*"'
+          scope: string.quoted.double.razor
+        - match: '\b(?:true|false)\b'
+          scope: constant.language.razor
+        - include: line-end
+    - match: '{{at}}(?:using|namespace)\b(?!\s*\()'
+      scope: keyword.control.razor
+      push:
+        - match: '\bstatic\b'
+          scope: storage.modifier.razor
+        - match: '='
+          scope: keyword.operator.assignment.razor
+        - include: line-end
+    - match: '{{at}}attribute\b'
+      scope: keyword.control.razor
+      push:
+        - include: scope:source.cs#attribute
+        - include: line-end
+    - match: '{{at}}inject\b'
+      scope: keyword.control.razor
+      push:
+        - match: '{{name}}(?=\s*;?\s*$)'
+          scope: variable.other.member.razor
+        - include: types
+        - include: line-end
+    - match: '{{at}}(?:inherits|implements|layout|model|typeparam|rendermode)\b(?!\s*[.=(])'
+      scope: keyword.control.razor
+      push:
+        - match: '\b(?:where|class|struct|notnull|new)\b'
+          scope: keyword.other.razor
+        - include: types
+        - include: line-end
+
+  types:
+    - match: '\b(?:bool|byte|char|decimal|double|dynamic|float|int|long|object|sbyte|short|string|uint|ulong|ushort)\b'
+      scope: storage.type.razor
+    - match: '{{name}}'
+      scope: support.type.razor
+
+  line-end:
+    - include: razor-comment
+    - match: '$'
+      pop: true
+
+  # C#: a block of statements, a component's members, and an expression in parentheses or brackets
+  code:
+    - match: '\}'
+      scope: punctuation.section.block.end.razor
+      pop: true
+    - include: scope:source.cs#code_block_in
+
+  members:
+    - match: '\}'
+      scope: punctuation.section.block.end.razor
+      pop: true
+    - include: scope:source.cs#attribute
+    - include: scope:source.cs#class_declaration
+    - include: scope:source.cs#interface_declaration
+    - include: scope:source.cs#delegate_declaration
+    - include: scope:source.cs#method_declaration
+
+  parens:
+    - meta_content_scope: source.cs.embedded.razor
+    - match: '\)'
+      scope: punctuation.section.embedded.end.razor
+      pop: true
+    - match: '(?=\S)'
+      push: scope:source.cs#line_of_code_in_no_semicolon
+
+  brackets:
+    - match: '\]'
+      scope: punctuation.section.brackets.end.razor
+      pop: true
+    - match: '(?=\S)'
+      push: scope:source.cs#line_of_code_in_no_semicolon
+
+  arguments:
+    - match: '\)'
+      scope: punctuation.section.group.end.razor
+      pop: true
+    - match: ','
+      scope: punctuation.separator.argument.razor
+    - match: '(?=\S)'
+      push: scope:source.cs#line_of_code_in_no_semicolon
+
+  # An expression without parentheses: names, calls and indexes, up to anything else
+  expression:
+    - match: 'await\b\s*'
+      scope: keyword.control.other.razor
+    - match: '{{name}}(?=(?:<[\w\s.,?\[\]]+>)?\()'
+      scope: variable.function.razor
+      set: expression-rest
+    - match: '{{name}}'
+      scope: variable.other.razor
+      set: expression-rest
+    - match: ''
+      pop: true
+
+  expression-rest:
+    - match: '(?:\?|!)?\.(?={{name}})'
+      scope: punctuation.accessor.dot.razor
+      set: expression
+    - match: '(<)([\w\s.,?\[\]]+)(>)(?=\()'
+      captures:
+        1: punctuation.definition.generic.begin.razor
+        2: support.type.razor
+        3: punctuation.definition.generic.end.razor
+    - match: '\('
+      scope: punctuation.section.group.begin.razor
+      push: arguments
+    - match: '\['
+      scope: punctuation.section.brackets.begin.razor
+      push: brackets
+    - match: ''
+      pop: true
+
+  # Markup where a statement would start, in any of the C# syntax's contexts
+  markup-in-code:
+    - include: razor-comment
+    - match: '^\s*(?=<[A-Za-z]|<!--|@:)'
+      push: markup-line
+    - match: '(?<=[{};:>])\s*(?=<[A-Za-z]|<!--|@:)'
+      push: markup-line
+    - match: '@(?=<[A-Za-z])'
+      scope: punctuation.section.embedded.razor
+      push: markup-line
+    # (Razor takes an @ where a statement starts too: `@if`, or a value to show, which no `;` ends)
+    - match: '^\s*(@)(?={{statement}})'
+      captures:
+        1: keyword.control.razor
+      push: scope:source.cs#line_of_code
+      with_prototype:
+        - include: markup-in-code
+    - match: '^\s*(@)(?={{name}})'
+      captures:
+        1: punctuation.section.embedded.razor
+      push: [markup-line, expression]
+    - match: '^\s*(@\()'
+      captures:
+        1: punctuation.section.embedded.begin.razor
+      push: [markup-line, parens]
+
+  markup-line:
+    - match: '@:'
+      scope: punctuation.section.embedded.razor
+      set:
+        - match: '$'
+          pop: true
+        - include: main
+    - match: '(?=[^<\s]|<[^A-Za-z!])|$'
+      pop: true
+    - include: elements

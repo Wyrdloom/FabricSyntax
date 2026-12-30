@@ -1,0 +1,141 @@
+<!-- SYNTAX TEST "Razor.sublime-syntax" -->
+@page "/orders/{Id:int}"
+<!-- <- keyword.control.razor -->
+<!--  ^^^^^^^^^^^^^^^^^^ string.quoted -->
+@using Shop.Orders
+<!-- <- keyword.control.razor -->
+@inherits BaseSection
+<!-- ^^^^ keyword.control.razor -->
+<!--      ^^^^^^^^^^^ support.type -->
+@inject IOrders Orders
+<!--    ^^^^^^^ support.type -->
+<!--            ^^^^^^ variable.other -->
+@attribute [Authorize(Roles = "Admin")]
+<!--        ^^^^^^^^^ variable.annotation.cs -->
+<!--                          ^^^^^^^ string.quoted -->
+@* A comment <b> @if *@
+<!-- ^^^^^^^^^^^^^^^ comment.block.razor -->
+
+<h1 class="title @Kind">Order @Order.Number &amp; more, or mail@example.com</h1>
+<!-- <- punctuation.definition.tag.begin -->
+<!--^^^^^ entity.other.attribute-name -->
+<!--      ^^^^^^ string.quoted.double -->
+<!--              ^^^^ variable.other -->
+<!--                           ^^^^^ variable.other -->
+<!--                                 ^^^^^^ variable.other -->
+<!--                                        ^^^^^ constant.character.entity -->
+<!--                                                          ^^^^^^^^ - variable - punctuation.section.embedded -->
+<p>@(Total * 2) of @Format(Total, "C")[0]?.Name. @@home</p>
+<!-- ^^^^^ source.cs.embedded.razor -->
+<!--                ^^^^^^ variable.function -->
+<!--                              ^^^ string.quoted -->
+<!--                                       ^^^^ variable.other -->
+<!--                                             ^^ constant.character.escape -->
+
+@if (Render is not null)
+<!-- <- keyword.control -->
+<!--           ^^^ - text.html.razor string -->
+{
+    <MudAlert Severity="Severity"
+              ShowCloseIcon="@(!HideClose && !string.IsNullOrEmpty(CloseIcon, "x"))"
+              @onclick="() => Close(1)"
+              @bind-Value:after="Save"
+              Dense>
+        @Render
+<!--     ^^^^^^ variable.other -->
+        if this is text; it stays text
+<!--    ^^ - keyword -->
+        <br>
+        <Inner Value="1" />
+        @foreach (var line in Lines)
+<!--     ^^^^^^^ keyword.control.loop -->
+        {
+            <li>@line.Name</li> <b>x</b>
+<!--         ^^ entity.name.tag -->
+<!--             ^^^^ variable.other -->
+            var next = line;
+<!--        ^^^ storage.type.variable.cs -->
+        }
+        still text
+    </MudAlert>
+<!--  ^^^^^^^^ entity.name.tag -->
+    return;
+<!--^^^^^^ keyword.control.flow.return.cs -->
+}
+else if (Count > 1)
+<!-- ^^ keyword.control.conditional -->
+{
+    @: only this line @Count is text
+<!--                   ^^^^^ variable.other -->
+    Count = 2;
+<!--        ^ constant.numeric -->
+}
+<p>if</p>
+<!-- <- punctuation.definition.tag.begin -->
+<!--^^ - keyword -->
+
+@switch (Kind)
+{
+    case 1:
+<!--^^^^ keyword.control.switch.case -->
+        <p>One</p>
+<!--     ^ entity.name.tag -->
+        break;
+<!--    ^^^^^ keyword.control.flow.break -->
+}
+
+<button @onclick="() => Close(1)" disabled="@Busy" type=button>Go</button>
+<!--    ^^^^^^^^ entity.other.attribute-name.directive -->
+<!--                    ^^^^^ variable.function -->
+<!--                          ^ constant.numeric -->
+<!--                              ^^^^^^^^ entity.other.attribute-name -->
+<!--                                         ^^^^ variable.other -->
+<!--                                                    ^^^^^^ string.unquoted -->
+
+<script>
+    const id = @Model.Id;
+<!-- ^^^^ source.js storage.type | source.js keyword -->
+<!--            ^^^^^ variable.other.razor -->
+</script>
+<style>
+    @@media print { a { color: red; } }
+<!--                    ^^^^^ support.type.property-name -->
+</style>
+
+@{
+    @if (Count > 1)
+<!-- ^^ keyword.control.conditional -->
+    {
+        @Order.Total("C2") <b>each</b>
+<!--     ^^^^^ variable.other.razor -->
+<!--                        ^ entity.name.tag -->
+    }
+    else
+<!--^^^^ keyword.control.conditional.else.cs -->
+    {
+        @(Count + 1)
+<!--              ^ constant.numeric -->
+    }
+    var title = "Hi";
+<!--^^^ storage.type.variable.cs -->
+<!--            ^^^^ string.quoted -->
+}
+
+@code {
+<!-- <- keyword.control.razor -->
+    [Parameter] public string? CloseIcon { get; set; }
+<!-- ^^^^^^^^^ variable.annotation -->
+<!--            ^^^^^^ storage.modifier.access -->
+<!--                   ^^^^^^ storage.type -->
+<!--                                       ^^^ storage.type.function.accessor -->
+
+    private async Task Close(int by)
+<!--                   ^^^^^ entity.name.function -->
+    {
+        if (by < Count) { await Save(); }
+<!--    ^^ keyword.control.conditional -->
+    }
+}
+<p>@Count</p>
+<!-- <- punctuation.definition.tag.begin -->
+<!--^^^^^ variable.other -->
